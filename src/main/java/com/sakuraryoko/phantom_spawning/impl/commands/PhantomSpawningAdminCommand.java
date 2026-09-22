@@ -71,18 +71,18 @@ public class PhantomSpawningAdminCommand implements IServerCommand
 	{
 		dispatcher.register(
 				literal(this.getName())
-						.requires(PermsWrap.check(this.getNode(), ConfigWrap.mainOpt().permission_level_admin))
+						.requires(ctx -> PermsWrap.check(ctx, this.getName(), ConfigWrap.mainOpt().permission_level_admin))
 						.executes(this::about)
 						.then(literal("reload")
-								      .requires(PermsWrap.check(this.getNode()+".reload", ConfigWrap.mainOpt().permission_level_admin))
+								      .requires(ctx -> PermsWrap.check(ctx, this.getName()+".reload", ConfigWrap.mainOpt().permission_level_admin))
 								      .executes(this::reload)
 						)
 						.then(literal("save")
-								      .requires(PermsWrap.check(this.getNode()+".save", ConfigWrap.mainOpt().permission_level_admin))
+								      .requires(ctx -> PermsWrap.check(ctx, this.getName()+".save", ConfigWrap.mainOpt().permission_level_admin))
 								      .executes(this::save)
 						)
 						.then(literal("info")
-								      .requires(PermsWrap.check(this.getNode()+".info", ConfigWrap.mainOpt().permission_level_admin))
+								      .requires(ctx -> PermsWrap.check(ctx, this.getName()+".info", ConfigWrap.mainOpt().permission_level_admin))
 								      .executes(this::infoPlayer)
 								      .then(argument("player", EntityArgument.player())
 										            .executes(ctx ->
@@ -91,11 +91,11 @@ public class PhantomSpawningAdminCommand implements IServerCommand
 								      )
 						)
 						.then(literal("at-risk")
-								      .requires(PermsWrap.check(this.getNode()+".at-risk", ConfigWrap.mainOpt().permission_level_admin))
+								      .requires(ctx -> PermsWrap.check(ctx, this.getName()+".at-risk", ConfigWrap.mainOpt().permission_level_admin))
 								      .executes(this::displayAtRisk)
 						)
 						.then(literal("toggle")
-								      .requires(PermsWrap.check(this.getNode()+".toggle", ConfigWrap.mainOpt().permission_level_admin))
+								      .requires(ctx -> PermsWrap.check(ctx, this.getName()+".toggle", ConfigWrap.mainOpt().permission_level_admin))
 								      .then(argument("player", EntityArgument.player())
 										            .executes(ctx ->
 												                      this.togglePlayer(ctx, EntityArgument.getPlayer(ctx, "player"))
@@ -108,7 +108,7 @@ public class PhantomSpawningAdminCommand implements IServerCommand
 								      )
 						)
 						.then(literal("debug")
-								      .requires(PermsWrap.check(this.getNode()+".debug", ConfigWrap.mainOpt().permission_level_admin))
+								      .requires(ctx -> PermsWrap.check(ctx, this.getName()+".debug", ConfigWrap.mainOpt().permission_level_admin))
 								      .then(argument("player", EntityArgument.player())
 										            .executes(ctx ->
 												                      this.debugPlayer(ctx, EntityArgument.getPlayer(ctx, "player"))
@@ -121,7 +121,7 @@ public class PhantomSpawningAdminCommand implements IServerCommand
 								      )
 						)
 						.then(literal("toggle-all")
-								      .requires(PermsWrap.check(this.getNode()+".toggle-all", ConfigWrap.mainOpt().permission_level_admin))
+								      .requires(ctx -> PermsWrap.check(ctx, this.getName()+".toggle-all", ConfigWrap.mainOpt().permission_level_admin))
 								      .executes(this::toggleAll)
 								      .then(argument("toggle", BoolArgumentType.bool())
 										            .executes(ctx ->
@@ -130,7 +130,7 @@ public class PhantomSpawningAdminCommand implements IServerCommand
 								      )
 						)
 						.then(literal("debug-all")
-								      .requires(PermsWrap.check(this.getNode()+".debug-all", ConfigWrap.mainOpt().permission_level_admin))
+								      .requires(ctx -> PermsWrap.check(ctx, this.getName()+".debug-all", ConfigWrap.mainOpt().permission_level_admin))
 								      .executes(this::debugAll)
 								      .then(argument("toggle", BoolArgumentType.bool())
 										            .executes(ctx ->

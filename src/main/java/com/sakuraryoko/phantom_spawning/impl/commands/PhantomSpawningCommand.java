@@ -59,10 +59,10 @@ public class PhantomSpawningCommand implements IServerCommand
 	{
 		dispatcher.register(
 				literal(this.getName())
-						.requires(PermsWrap.check(this.getNode()+".about", ConfigWrap.mainOpt().permission_level))
+						.requires(ctx -> PermsWrap.check(ctx, this.getName()+".about", ConfigWrap.mainOpt().permission_level))
 						.executes(this::about)
 						.then(argument("true_false", BoolArgumentType.bool())
-						    .requires(PermsWrap.check(this.getNode()+".true_false", ConfigWrap.mainOpt().permission_level))
+						    .requires(ctx -> PermsWrap.check(ctx, this.getName()+".true_false", ConfigWrap.mainOpt().permission_level))
 							.executes(ctx -> this.toggle(ctx, BoolArgumentType.getBool(ctx, "true_false")))
 						)
 		);

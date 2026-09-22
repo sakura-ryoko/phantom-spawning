@@ -20,11 +20,13 @@
 
 package com.sakuraryoko.phantom_spawning.impl.commands;
 
-import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 
-//#if MC >= 1.16.5
+//#if MC >= 26.3
+//$$ import net.minecraft.resources.Identifier;
+//#elseif MC >= 1.16.5
 //$$ import me.lucko.fabric.api.permissions.v0.Permissions;
+//#else
 //#endif
 
 //#if MC >= 1.21.11
@@ -32,20 +34,63 @@ import javax.annotation.Nonnull;
 //$$ import net.minecraft.util.Mth;
 //#endif
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.level.ServerPlayer;
+
+import com.sakuraryoko.phantom_spawning.impl.Reference;
 
 /**
  * (Lucko) Fabric Permissions API support only begins with MC 1.16.4+
  */
 public class PermsWrap
 {
-	public static Predicate<CommandSourceStack> check(@Nonnull String node, int level)
+	public static final String REGEX_ALLOWED = "[^a-z0-9:_./\\-]+";        // Identifier Safe
+
+	public static boolean check(@Nonnull CommandSourceStack src, @Nonnull String node, int pl)
 	{
-//#if MC >= 1.21.11
-//$$		return Permissions.require(node, PermissionLevel.byId(Mth.clamp(level, 0, PermissionLevel.OWNERS.id())));
-//#elseif MC >= 1.16.5
-//$$		return Permissions.require(node, level);
-//#else
-		return (src -> src.hasPermission(level));
-//#endif
+	//#if MC >= 1.21.11
+		//$$return check(src, node, PermissionLevel.byId(Mth.clamp(pl, 0, PermissionLevel.OWNERS.id())));
+	//$$}
+
+	//$$public static boolean check(@Nonnull CommandSourceStack src, @Nonnull String node, @Nonnull PermissionLevel pl)
+	//$${
+	//#endif
+	//#if MC >= 26.3
+		//$$ final String prefixed = Reference.MOD_ID + ":" + node;
+		//$$ Identifier id = Identifier.tryParse(sanitizeNode(prefixed));
+
+		//$$ if (id != null)
+		//$${
+			//$$ ServerPlayer p = playerOrNull(src);
+
+			//$$if (p != null)
+			//$${
+				//$$return p.checkPermission(id, pl);
+			//$$}
+
+			//$$return src.checkPermission(id, pl);
+		//$$}
+
+		//$$ return false;
+	//#elseif MC >= 1.16.5
+		//$$ final String prefixed = Reference.MOD_ID + "." + node;
+		//$$ return Permissions.check(src, prefixed, pl);
+	//#else
+		return src.hasPermission(pl);
+	//#endif
+	}
+
+	public static String sanitizeNode(@Nonnull final String node)
+	{
+		return node.toLowerCase().replaceAll(REGEX_ALLOWED, "");
+	}
+
+	public static ServerPlayer playerOrNull(@Nonnull CommandSourceStack src)
+	{
+		try
+		{
+			return src.getPlayerOrException();
+		}
+		catch (Exception ignored) {}
+		return null;
 	}
 }
