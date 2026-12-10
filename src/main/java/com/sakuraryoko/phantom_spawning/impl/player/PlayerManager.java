@@ -217,7 +217,11 @@ public class PlayerManager
 	{
 		return Pair.of(
 				this.getPhantomStatus(player.getGameProfile()),
+				//#if MC >= 26.4
+				//$$ Math.clamp(player.getStats()
+				//#else
 				Mth.clamp(player.getStats()
+                //#endif
 				                .getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE)
 		);
 	}
